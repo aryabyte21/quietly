@@ -1,33 +1,56 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, User as UserIcon, Settings as SettingsIcon, Bell, Shield, Trash2, Save } from 'lucide-react';
-import Link from 'next/link';
-import { getCurrentUser, updateUserPreferences, type User, type UserPreferences } from '@/app/actions/user';
-import { getAvailableTopics } from '@/app/actions/topics';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ArrowLeft,
+  User as UserIcon,
+  Settings as SettingsIcon,
+  Bell,
+  Save,
+} from "lucide-react";
+import Link from "next/link";
+import {
+  getCurrentUser,
+  updateUserPreferences,
+  type User,
+  type UserPreferences,
+} from "@/app/actions/user";
+import { getAvailableTopics } from "@/app/actions/topics";
 
 export default function SettingsPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  
+
   const [preferences, setPreferences] = useState<UserPreferences>({
-    difficulty: 'Medium',
-    topics: [], 
+    difficulty: "Medium",
+    topics: [],
     dailyGoal: 10,
     notifications: true,
   });
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,34 +59,38 @@ export default function SettingsPage() {
 
   useEffect(() => {
     loadUserData();
-  }, []);
+  });
 
   const loadUserData = async () => {
     try {
       setLoading(true);
       const [currentUser, topics] = await Promise.all([
         getCurrentUser(),
-        getAvailableTopics()
+        getAvailableTopics(),
       ]);
-      
+
       if (!currentUser) {
-        router.push('/login');
+        router.push("/login");
         return;
       }
 
       setUser(currentUser);
       setAvailableTopics(topics);
-      
+
       if (currentUser.preferences) {
         setPreferences({
-          difficulty: currentUser.preferences.difficulty || 'Medium',
-          topics: currentUser.preferences.topics || [], 
+          difficulty: currentUser.preferences.difficulty || "Medium",
+          topics: currentUser.preferences.topics || [],
           dailyGoal: currentUser.preferences.dailyGoal || 10,
-          notifications: currentUser.preferences.notifications !== undefined ? currentUser.preferences.notifications : true,
+          notifications:
+            currentUser.preferences.notifications !== undefined
+              ? currentUser.preferences.notifications
+              : true,
         });
       }
     } catch (err) {
-      setError('Failed to load user data');
+      console.log(err);
+      setError("Failed to load user data");
     } finally {
       setLoading(false);
     }
@@ -76,25 +103,26 @@ export default function SettingsPage() {
       setSuccess(null);
 
       const result = await updateUserPreferences(preferences);
-      
+
       if (result.success) {
-        setSuccess('Preferences updated successfully!');
+        setSuccess("Preferences updated successfully!");
       } else {
-        setError(result.error || 'Failed to update preferences');
+        setError(result.error || "Failed to update preferences");
       }
     } catch (err) {
-      setError('Failed to save preferences');
+      console.log(err);
+      setError("Failed to save preferences");
     } finally {
       setSaving(false);
     }
   };
 
   const toggleTopic = (topic: string) => {
-    setPreferences(prev => ({
+    setPreferences((prev) => ({
       ...prev,
-      topics: (prev.topics || []).includes(topic) 
-        ? (prev.topics || []).filter(t => t !== topic)
-        : [...(prev.topics || []), topic]
+      topics: (prev.topics || []).includes(topic)
+        ? (prev.topics || []).filter((t) => t !== topic)
+        : [...(prev.topics || []), topic],
     }));
   };
 
@@ -122,7 +150,9 @@ export default function SettingsPage() {
           </Button>
           <div>
             <h1 className="text-3xl font-bold">Settings</h1>
-            <p className="text-muted-foreground">Manage your account and learning preferences</p>
+            <p className="text-muted-foreground">
+              Manage your account and learning preferences
+            </p>
           </div>
         </div>
 
@@ -134,7 +164,9 @@ export default function SettingsPage() {
 
         {success && (
           <Alert className="mb-6" variant="default">
-            <AlertDescription className="text-green-600">{success}</AlertDescription>
+            <AlertDescription className="text-green-600">
+              {success}
+            </AlertDescription>
           </Alert>
         )}
 
@@ -162,8 +194,8 @@ export default function SettingsPage() {
                   <Label htmlFor="difficulty">Default Difficulty Level</Label>
                   <Select
                     value={preferences.difficulty}
-                    onValueChange={(value: 'Easy' | 'Medium' | 'Hard') => 
-                      setPreferences(prev => ({ ...prev, difficulty: value }))
+                    onValueChange={(value: "Easy" | "Medium" | "Hard") =>
+                      setPreferences((prev) => ({ ...prev, difficulty: value }))
                     }
                   >
                     <SelectTrigger>
@@ -176,7 +208,8 @@ export default function SettingsPage() {
                     </SelectContent>
                   </Select>
                   <p className="text-sm text-muted-foreground">
-                    This will be your default difficulty when starting new quizzes
+                    This will be your default difficulty when starting new
+                    quizzes
                   </p>
                 </div>
 
@@ -189,10 +222,10 @@ export default function SettingsPage() {
                     min="1"
                     max="100"
                     value={preferences.dailyGoal}
-                    onChange={(e) => 
-                      setPreferences(prev => ({ 
-                        ...prev, 
-                        dailyGoal: parseInt(e.target.value) || 10 
+                    onChange={(e) =>
+                      setPreferences((prev) => ({
+                        ...prev,
+                        dailyGoal: parseInt(e.target.value) || 10,
                       }))
                     }
                   />
@@ -205,7 +238,8 @@ export default function SettingsPage() {
                 <div className="space-y-3">
                   <Label>Preferred Study Topics</Label>
                   <p className="text-sm text-muted-foreground">
-                    Select topics you want to focus on. These will be prioritized in recommendations.
+                    Select topics you want to focus on. These will be
+                    prioritized in recommendations.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                     {availableTopics.map((topic) => (
@@ -214,8 +248,8 @@ export default function SettingsPage() {
                         onClick={() => toggleTopic(topic)}
                         className={`p-2 text-sm border rounded-md transition-colors ${
                           (preferences.topics || []).includes(topic) // Add null check here
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'bg-background hover:bg-muted border-border'
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background hover:bg-muted border-border"
                         }`}
                       >
                         {topic}
@@ -233,7 +267,11 @@ export default function SettingsPage() {
 
                 <Separator />
 
-                <Button onClick={handleSavePreferences} disabled={saving} className="w-full">
+                <Button
+                  onClick={handleSavePreferences}
+                  disabled={saving}
+                  className="w-full"
+                >
                   {saving ? (
                     <>Saving...</>
                   ) : (
@@ -262,24 +300,32 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Name</Label>
-                    <Input value={user?.name || ''} disabled />
+                    <Input value={user?.name || ""} disabled />
                   </div>
                   <div className="space-y-2">
                     <Label>Email</Label>
-                    <Input value={user?.email || ''} disabled />
+                    <Input value={user?.email || ""} disabled />
                   </div>
                   <div className="space-y-2">
                     <Label>Member Since</Label>
-                    <Input 
-                      value={user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : ''} 
-                      disabled 
+                    <Input
+                      value={
+                        user?.createdAt
+                          ? new Date(user.createdAt).toLocaleDateString()
+                          : ""
+                      }
+                      disabled
                     />
                   </div>
                   <div className="space-y-2">
                     <Label>Last Login</Label>
-                    <Input 
-                      value={user?.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : ''} 
-                      disabled 
+                    <Input
+                      value={
+                        user?.lastLogin
+                          ? new Date(user.lastLogin).toLocaleDateString()
+                          : ""
+                      }
+                      disabled
                     />
                   </div>
                 </div>
@@ -317,13 +363,17 @@ export default function SettingsPage() {
                   <div className="space-y-0.5">
                     <Label>Push Notifications</Label>
                     <p className="text-sm text-muted-foreground">
-                      Receive notifications about your learning progress and reminders
+                      Receive notifications about your learning progress and
+                      reminders
                     </p>
                   </div>
                   <Switch
                     checked={preferences.notifications}
-                    onCheckedChange={(checked) => 
-                      setPreferences(prev => ({ ...prev, notifications: checked }))
+                    onCheckedChange={(checked) =>
+                      setPreferences((prev) => ({
+                        ...prev,
+                        notifications: checked,
+                      }))
                     }
                   />
                 </div>
@@ -335,7 +385,8 @@ export default function SettingsPage() {
                     <div className="space-y-0.5">
                       <Label>Daily Goal Reminders</Label>
                       <p className="text-sm text-muted-foreground">
-                        Get reminded if you haven&apos;t reached your daily question goal
+                        Get reminded if you haven&apos;t reached your daily
+                        question goal
                       </p>
                     </div>
                     <Switch disabled />
@@ -364,7 +415,11 @@ export default function SettingsPage() {
 
                 <Separator />
 
-                <Button onClick={handleSavePreferences} disabled={saving} className="w-full">
+                <Button
+                  onClick={handleSavePreferences}
+                  disabled={saving}
+                  className="w-full"
+                >
                   {saving ? (
                     <>Saving...</>
                   ) : (

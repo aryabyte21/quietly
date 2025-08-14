@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 export interface Question {
   id: string;
@@ -33,9 +33,11 @@ export interface QuizState {
 export async function fetchRandomQuestion(): Promise<Question | null> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/questions/random`,
+      `${
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+      }/api/questions/random`,
       {
-        cache: 'no-store',
+        cache: "no-store",
       }
     );
 
@@ -46,24 +48,20 @@ export async function fetchRandomQuestion(): Promise<Question | null> {
     const question = await response.json();
     return question;
   } catch (error) {
-    console.error('Error fetching random question:', error);
+    console.error("Error fetching random question:", error);
     return null;
   }
 }
 
 // Server action for starting a quiz session
-export async function startQuizSession(userSessionId?: string): Promise<string | null> {
-  try {
-    const { createQuizSession } = await import('./analytics');
-    const result = await createQuizSession();
-    
-    if (result.success && result.sessionId) {
-      return result.sessionId;
-    } else {
-      throw new Error(result.error || 'Failed to create session');
-    }
-  } catch (error) {
-    return null;
+export async function startQuizSession(): Promise<string | null> {
+  const { createQuizSession } = await import("./analytics");
+  const result = await createQuizSession();
+
+  if (result.success && result.sessionId) {
+    return result.sessionId;
+  } else {
+    throw new Error(result.error || "Failed to create session");
   }
 }
 
@@ -78,17 +76,19 @@ export async function submitQuizAnswer(
 ): Promise<QuizSubmissionResponse> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/questions/${questionId}/answer`,
+      `${
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+      }/api/questions/${questionId}/answer`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           selected_answer: selectedAnswer,
           time_taken: timeSpent,
         }),
-        cache: 'no-store',
+        cache: "no-store",
       }
     );
 
@@ -97,14 +97,14 @@ export async function submitQuizAnswer(
     }
 
     const result = await response.json();
-    
+
     if (sessionId) {
-      const { logQuizAttempt } = await import('./analytics');
-      const logResult = await logQuizAttempt(
+      const { logQuizAttempt } = await import("./analytics");
+      await logQuizAttempt(
         sessionId,
         questionId,
         selectedAnswer,
-        result.correct_answer || '',
+        result.correct_answer || "",
         result.is_correct || false,
         timeSpent || 30,
         topic,
@@ -113,32 +113,41 @@ export async function submitQuizAnswer(
     } else {
       console.log("⚠️ No session ID available for analytics logging");
     }
-    
+
     return {
       isCorrect: result.is_correct || false,
-      explanation: result.explanation || '',
-      aiExplanation: result.ai_explanation || '',
-      correctAnswer: result.correct_answer || '',
+      explanation: result.explanation || "",
+      aiExplanation: result.ai_explanation || "",
+      correctAnswer: result.correct_answer || "",
       similarQuestions: result.similar_questions || [],
     };
   } catch (error) {
-    console.error('Error submitting quiz answer:', error);
+    console.error("Error submitting quiz answer:", error);
     return {
       isCorrect: false,
-      explanation: 'Failed to submit answer. Please try again.',
-      aiExplanation:'',
-      correctAnswer: '',
+      explanation: "Failed to submit answer. Please try again.",
+      aiExplanation: "",
+      correctAnswer: "",
     };
   }
 }
 
 // Server action for getting similar questions
-export async function getSimilarQuestions(questionId: string): Promise<Question[]> {
+export async function getSimilarQuestions(
+  questionId: string
+): Promise<Question[]> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/questions/${questionId}/similar`,
+      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/questions/similar`,
       {
-        next: { revalidate: 300 }, // Cache for 5 minutes
+        method: "POST",  
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          question_id: questionId, 
+        }),
+        cache: "no-store", 
       }
     );
 
@@ -146,10 +155,10 @@ export async function getSimilarQuestions(questionId: string): Promise<Question[
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const questions = await response.json();
-    return questions || [];
+    const question = await response.json();
+    return question ? [question] : [];
   } catch (error) {
-    console.error('Error fetching similar questions:', error);
+    console.error("Error fetching similar questions:", error);
     return [];
   }
 }
@@ -161,16 +170,18 @@ export async function getQuestionExplanation(
 ): Promise<string> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/questions/${questionId}/explanation`,
+      `${
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+      }/api/questions/${questionId}/explanation`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           context: userAnswer,
         }),
-        cache: 'no-store',
+        cache: "no-store",
       }
     );
 
@@ -179,10 +190,10 @@ export async function getQuestionExplanation(
     }
 
     const result = await response.json();
-    return result.explanation || 'No explanation available.';
+    return result.explanation || "No explanation available.";
   } catch (error) {
-    console.error('Error getting question explanation:', error);
-    return 'Failed to get explanation. Please try again.';
+    console.error("Error getting question explanation:", error);
+    return "Failed to get explanation. Please try again.";
   }
 }
 
@@ -194,7 +205,7 @@ export async function completeQuizSession(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     // Complete session in frontend database only
-    const { completeQuizSession: syncSession } = await import('./analytics');
+    const { completeQuizSession: syncSession } = await import("./analytics");
     const result = await syncSession(sessionId, {
       questionsAnswered: totalQuestions,
       correctAnswers: correctAnswers,
@@ -203,7 +214,7 @@ export async function completeQuizSession(
 
     return result;
   } catch (error) {
-    console.error('Error completing quiz session:', error);
-    return { success: false, error: 'Failed to complete quiz session' };
+    console.error("Error completing quiz session:", error);
+    return { success: false, error: "Failed to complete quiz session" };
   }
 }

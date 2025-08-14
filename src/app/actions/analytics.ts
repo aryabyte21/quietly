@@ -20,11 +20,9 @@ export async function createQuizSession(): Promise<{ success: boolean; sessionId
     const userProfile = await getCurrentUserProfile();
     
     if (!userProfile) {
-      console.log("No authenticated user found");
       return { success: false, error: "Authentication required. Please login first." };
     }
 
-    console.log("User authenticated:", userProfile.userId);
     const sessionId = uuidv4();
     const newSession: NewQuizSession = {
       id: sessionId,
@@ -53,7 +51,6 @@ export async function logQuizAttempt(
   difficulty?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {    
-    // Get the user ID from the session instead of current user profile
     const sessionQuery = await db
       .select({ userId: quizSessions.userId })
       .from(quizSessions)
@@ -61,14 +58,11 @@ export async function logQuizAttempt(
       .limit(1);
     
     if (sessionQuery.length === 0) {
-      console.log("Session not found:", sessionId);
       return { success: false, error: "Session not found" };
     }
     
     const userId = sessionQuery[0].userId;
-    console.log("Found user for session:", userId);
 
-    // Create quiz attempt record
     const attemptId = uuidv4();
     const newAttempt: NewQuizAttempt = {
       id: attemptId,
@@ -92,7 +86,6 @@ export async function logQuizAttempt(
         isCorrect,
         isCorrect ? 100 : 0
       );
-      console.log("✅ Topic mastery updated for:", topic);
     }
 
     return { success: true };
@@ -300,10 +293,12 @@ export async function completeQuizSession(
     totalTimeSpent: number;
   }
 ): Promise<{ success: boolean; error?: string }> {
-  try {
-    console.log("🏁 Completing quiz session:", { sessionId, sessionData });
+  try {    
+    if (sessionData.questionsAnswered <= 0) {
+      console.warn("⚠️ No questions answered, skipping session completion");
+      return { success: false, error: "No questions answered" };
+    }
     
-    // Get the user ID from the session instead of current user profile
     const sessionQuery = await db
       .select({ userId: quizSessions.userId })
       .from(quizSessions)
@@ -311,13 +306,10 @@ export async function completeQuizSession(
       .limit(1);
     
     if (sessionQuery.length === 0) {
-      console.log("Session not found for completion:", sessionId);
       return { success: false, error: "Session not found" };
     }
     
     const userId = sessionQuery[0].userId;
-    console.log("Found user for session completion:", userId);
-
     const scorePercentage = sessionData.questionsAnswered > 0 
       ? (sessionData.correctAnswers / sessionData.questionsAnswered) * 100 
       : 0;
@@ -331,9 +323,9 @@ export async function completeQuizSession(
         scorePercentage: scorePercentage.toFixed(2),
         timeSpent: sessionData.totalTimeSpent,
       })
-      .where(eq(quizSessions.id, sessionId));
+      .where(eq(quizSessions.id, sessionId))
+      .returning();
 
-    // Get current progress
     const currentProgress = await db.execute(
       sql`SELECT * FROM enhanced_user_progress WHERE user_id = ${userId}`
     );
@@ -342,9 +334,11 @@ export async function completeQuizSession(
       total_quizzes?: number;
       total_questions?: number;
       total_correct?: number;
+      average_score?: string;
       time_spent?: number;
       xp?: number;
-    };
+      level?: number;
+    } | undefined;
 
     const newTotalQuizzes = (progress?.total_quizzes || 0) + 1;
     const newTotalQuestions =

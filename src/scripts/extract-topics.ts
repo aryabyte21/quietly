@@ -21,10 +21,6 @@ questionsData.questions.forEach((question: any) => {
   topicStats[topic].difficulties[difficulty] = (topicStats[topic].difficulties[difficulty] || 0) + 1;
 });
 
-console.log('Available Topics:');
-console.log(Array.from(topics).sort());
-
-console.log('\nTopic Statistics:');
 Object.entries(topicStats)
   .sort(([a], [b]) => a.localeCompare(b))
   .forEach(([topic, stats]) => {

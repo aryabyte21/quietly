@@ -46,13 +46,8 @@ export default function TopicMasteryChart() {
       setLoading(true);
       setError(null);
       
-      console.log('🔄 Loading topic performance data...');
-      const data = await getTopicPerformanceData();
-      console.log('📊 Received topic data:', data);
-      
+      const data = await getTopicPerformanceData();      
       if (data.length === 0) {
-        console.log('📝 No real data found, using mock data for demonstration');
-        // Use mock data when no real data is available
         const mockData = [
           { topic: 'Mathematics', accuracy: 85, questions: 45, mastery: 78 },
           { topic: 'Science', accuracy: 92, questions: 30, mastery: 85 },
@@ -65,7 +60,7 @@ export default function TopicMasteryChart() {
         setTopicData(data);
       }
     } catch (error) {
-      console.error('❌ Failed to load topic data:', error);
+      console.error('Failed to load topic data:', error);
       setError('Failed to load topic data');
       
       // Use mock data as fallback
@@ -154,8 +149,6 @@ export default function TopicMasteryChart() {
       </Card>
     );
   }
-
-  console.log('🎨 Rendering charts with data:', topicData);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

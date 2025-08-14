@@ -126,6 +126,7 @@ export function useQuizActions(
         const timeSpent = questionStartTime.current
           ? Math.round((Date.now() - questionStartTime.current) / 1000)
           : 30;
+
         const result = await submitQuizAnswer(
           currentQuestion.id,
           selectedAnswer,
@@ -148,14 +149,25 @@ export function useQuizActions(
           setStreakCount(0);
         }
 
-        // IMPORTANT: Complete session AFTER processing the answer
-        if (currentQuestionNumber === totalQuestionsLimit && quizSessionId) {
-          // Add a small delay to ensure the quiz attempt is logged first
-          setTimeout(async () => {
-            const totalTimeSpent = totalQuizStartTime.current
-              ? Math.round((Date.now() - totalQuizStartTime.current) / 1000)
-              : currentQuestionNumber * 30;
-          }, 500);
+        if (currentQuestionNumber >= totalQuestionsLimit && quizSessionId) {
+
+          const totalTimeSpent = totalQuizStartTime.current
+            ? Math.round((Date.now() - totalQuizStartTime.current) / 1000)
+            : currentQuestionNumber * 30;
+          const completionResult = await completeQuizSession(quizSessionId, {
+            questionsAnswered: currentQuestionNumber,
+            correctAnswers: newCorrectAnswers,
+            totalTimeSpent: totalTimeSpent,
+          });
+
+          if (completionResult.success) {
+            console.log("Quiz session completed successfully");
+          } else {
+            console.error(
+              "Failed to complete quiz session:",
+              completionResult.error
+            );
+          }
         }
 
         if (result.isCorrect) {
@@ -174,8 +186,8 @@ export function useQuizActions(
               : null
           );
         }
-      } catch (err) {
-        console.error("Submit answer error:", err);
+      } catch (error) {
+        console.error("Submit answer error:", error);
         setError("Failed to submit answer. Please try again.");
       }
     });
@@ -185,8 +197,8 @@ export function useQuizActions(
     showFeedback,
     correctAnswers,
     questionNumber,
-    quizSessionId,
     totalQuestionsLimit,
+    quizSessionId,
     streakCount,
   ]);
 
@@ -251,18 +263,28 @@ export function useQuizActions(
   );
 
   const resetQuiz = useCallback(() => {
+    // Complete current session if it exists and has questions
     if (quizSessionId && questionNumber > 0) {
       const totalTimeSpent = totalQuizStartTime.current
         ? Math.round((Date.now() - totalQuizStartTime.current) / 1000)
         : questionNumber * 30;
 
-      completeQuizSession(quizSessionId, {
-        questionsAnswered: questionNumber,
-        correctAnswers: correctAnswers,
-        totalTimeSpent: totalTimeSpent,
-      });
+      // Complete the session before resetting
+      (async () => {
+        try {
+          await completeQuizSession(quizSessionId, {
+            questionsAnswered: questionNumber,
+            correctAnswers: correctAnswers,
+            totalTimeSpent: totalTimeSpent,
+          });
+          console.log("Session completed during reset");
+        } catch (error) {
+          console.error("Failed to complete session during reset:", error);
+        }
+      })();
     }
 
+    // Reset all state
     setCurrentQuestion(null);
     setQuestionNumber(0);
     setCorrectAnswers(0);

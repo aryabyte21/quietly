@@ -1,7 +1,7 @@
 "use client";
 
-import EnhancedQuizPage from "../quiz-enhanced/page";
+import { EnhancedQuizComponent } from "../quiz-enhanced/EnhancedQuizComponent";
 
 export default function QuizPage() {
-  return <EnhancedQuizPage showChat={false} />;
+  return <EnhancedQuizComponent showChat={false} />;
 }

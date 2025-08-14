@@ -78,8 +78,6 @@ export function ModernChatInterface({
 
   const handleContextualHelp = async () => {
     if (isLoading || !currentQuestionId) return;
-    
-    console.log('🤖 Requesting contextual help for question:', currentQuestionId);
     await getContextualHelp(currentQuestionId);
   };
 

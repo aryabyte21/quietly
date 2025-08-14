@@ -17,10 +17,7 @@ import {
   BookOpen,
   BarChart3,
   Calendar,
-  Award,
-  Zap,
   Star,
-  Users,
   Settings,
   LogOut,
   RefreshCw
@@ -53,18 +50,16 @@ export default function DashboardPage() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastRefresh, setLastRefresh] = useState<number>(Date.now());
 
   useEffect(() => {
     loadUserData();
   }, []);
 
-  const loadUserData = async (forceRefresh = false) => {
+  const loadUserData = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      // Check if user is authenticated
       const currentUser = await getCurrentUser();
       if (!currentUser) {
         router.push('/login');
@@ -72,13 +67,9 @@ export default function DashboardPage() {
       }
 
       setUser(currentUser);
-
-      // Add cache-busting for real-time updates
-      const timestamp = forceRefresh ? Date.now() : lastRefresh;
       
-      // Load all user data in parallel with fresh data
       const [userStats, userActivity, topicMastery, userAchievements] = await Promise.all([
-        getUserStats(), // Make sure this is fetching real-time data
+        getUserStats(),
         getUserActivity(),
         getTopicMastery(),
         getUserAchievements()
@@ -88,10 +79,6 @@ export default function DashboardPage() {
       setActivity(userActivity);
       setTopics(topicMastery);
       setAchievements(userAchievements);
-      
-      if (forceRefresh) {
-        setLastRefresh(Date.now());
-      }
     } catch (err) {
       console.error('Failed to load user data:', err);
       setError('Failed to load dashboard data. Please try again.');
@@ -156,7 +143,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm" onClick={() => loadUserData(true)}>
+            <Button variant="outline" size="sm" onClick={() => loadUserData()}>
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -265,7 +252,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {activity.slice(0, 5).map((item, index) => (
+                    {activity.slice(0, 5).map((item) => (
                       <div key={item.id} className="flex items-center justify-between">
                         <div className="flex-1">
                           <div className="font-medium">{item.topic}</div>
@@ -462,7 +449,7 @@ export default function DashboardPage() {
 
           <TabsContent value="achievements" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {achievements.map((achievement, index) => (
+              {achievements.map((achievement) => (
                 <Card key={achievement.id} className={cn(
                   "transition-all duration-200",
                   achievement.unlockedAt 
@@ -514,7 +501,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {activity.map((item, index) => (
+                  {activity.map((item) => (
                     <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg">
                       <div className="flex-shrink-0">
                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">

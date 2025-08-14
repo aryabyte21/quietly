@@ -1,7 +1,4 @@
 import { pgTable, unique, serial, varchar, integer, numeric, timestamp, jsonb, text, foreignKey, index, json, doublePrecision, uniqueIndex, boolean } from "drizzle-orm/pg-core"
-import { sql } from "drizzle-orm"
-
-
 
 export const enhancedUserProgress = pgTable("enhanced_user_progress", {
 	id: serial().primaryKey().notNull(),

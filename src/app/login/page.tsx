@@ -1,37 +1,44 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Icons } from '@/components/ui/icons';
-import { loginUser, registerUser } from '@/app/actions/user';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Icons } from "@/components/ui/icons";
+import { loginUser, registerUser } from "@/app/actions/user";
 
 export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleLogin = async (formData: FormData) => {
     setIsLoading(true);
-    setError('');
+    setError("");
 
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
 
     try {
       const result = await loginUser(email, password);
-      
+
       if (result.success) {
-        router.push('/dashboard');
+        router.push("/dashboard");
       } else {
-        setError(result.error || 'Login failed');
+        setError(result.error || "Login failed");
       }
     } catch (err) {
-      setError('An unexpected error occurred');
+      console.log(err);
+      setError("An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -39,29 +46,30 @@ export default function LoginPage() {
 
   const handleRegister = async (formData: FormData) => {
     setIsLoading(true);
-    setError('');
+    setError("");
 
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-    const confirmPassword = formData.get('confirmPassword') as string;
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    const confirmPassword = formData.get("confirmPassword") as string;
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       setIsLoading(false);
       return;
     }
 
     try {
       const result = await registerUser(name, email, password);
-      
+
       if (result.success) {
-        router.push('/dashboard');
+        router.push("/dashboard");
       } else {
-        setError(result.error || 'Registration failed');
+        setError(result.error || "Registration failed");
       }
     } catch (err) {
-      setError('An unexpected error occurred');
+      console.log(err);
+      setError("An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -79,18 +87,16 @@ export default function LoginPage() {
           <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             Quizly
           </CardTitle>
-          <CardDescription>
-            Your AI-powered learning companion
-          </CardDescription>
+          <CardDescription>Your AI-powered learning companion</CardDescription>
         </CardHeader>
-        
+
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="register">Register</TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="login" className="space-y-4">
               <form action={handleLogin} className="space-y-4">
                 <div className="space-y-2">
@@ -111,24 +117,26 @@ export default function LoginPage() {
                     disabled={isLoading}
                   />
                 </div>
-                
+
                 {error && (
                   <Alert variant="destructive">
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
-                
+
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
+                  {isLoading && (
+                    <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+                  )}
                   Sign In
                 </Button>
               </form>
-              
+
               <div className="text-center text-sm text-muted-foreground">
                 Demo: Use any email and password to continue
               </div>
             </TabsContent>
-            
+
             <TabsContent value="register" className="space-y-4">
               <form action={handleRegister} className="space-y-4">
                 <div className="space-y-2">
@@ -167,19 +175,21 @@ export default function LoginPage() {
                     disabled={isLoading}
                   />
                 </div>
-                
+
                 {error && (
                   <Alert variant="destructive">
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
-                
+
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
+                  {isLoading && (
+                    <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+                  )}
                   Create Account
                 </Button>
               </form>
-              
+
               <div className="text-center text-sm text-muted-foreground">
                 Demo: Use any email and password to continue
               </div>

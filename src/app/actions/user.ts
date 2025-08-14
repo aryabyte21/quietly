@@ -16,7 +16,6 @@ import { sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db/index";
 
-// Types for user management
 export interface User {
   id: string;
   email: string;
@@ -39,7 +38,7 @@ export interface UserStats {
   correctAnswers: number;
   accuracy: number;
   streak: number;
-  timeSpent: number; // minutes
+  timeSpent: number; 
   topicsStudied: number;
   level: number;
   xp: number;
@@ -77,7 +76,6 @@ export interface Achievement {
   target?: number;
 }
 
-// Session management
 export async function createUserSession(userId: string): Promise<void> {
   const cookieStore = await cookies();
 
@@ -222,7 +220,6 @@ export async function getUserStats(): Promise<UserStats> {
   try {
     let userProfile = await getCurrentUserProfile();
     if (!userProfile) {
-      console.log("No authenticated user, looking for recent user...");
       const recentUsers = await db.execute(
         sql`
           SELECT * FROM user_profiles 
@@ -233,7 +230,6 @@ export async function getUserStats(): Promise<UserStats> {
 
       if (recentUsers.rows.length > 0) {
         userProfile = recentUsers.rows[0] as any;
-        console.log("Found recent user:", userProfile!.userId);
       } else {
         throw new Error("No user data available");
       }
@@ -587,7 +583,6 @@ export async function getPerformanceChartData(
   try {
     const userProfile = await getCurrentUserProfile();
     if (!userProfile) {
-      console.log("No user profile found for chart data");
       return [];
     }
 

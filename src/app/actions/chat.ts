@@ -21,25 +21,19 @@ function generateUniqueId(): string {
   try {
     return randomUUID();
   } catch {
-    // Fallback for environments without crypto.randomUUID
     return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 }
 
-// Server action for sending chat messages
 export async function sendChatMessage(
   message: string,
   context?: string
 ): Promise<ChatResponse> {
   try {
-    // Prepare the message with context if available
     const messageWithContext = context 
       ? `${message}\n\n---\nCurrent Question Context:\n${context}`
       : message;
-
-    console.log('📤 Sending chat message with context:', !!context);
     
-    // Call our FastAPI backend
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/chat`, {
       method: 'POST',
       headers: {
@@ -58,7 +52,6 @@ export async function sendChatMessage(
     }
 
     const data = await response.json();
-    console.log('📥 Received chat response:', data);
 
     const chatMessage: ChatMessage = {
       id: generateUniqueId(),
@@ -87,9 +80,7 @@ export async function getContextualHelp(questionId: string): Promise<string> {
     return 'No question context available';
   }
   
-  try {
-    console.log('🔍 Getting contextual help for question:', questionId);
-    
+  try {    
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/chat/contextual-help`,
       {
@@ -106,10 +97,9 @@ export async function getContextualHelp(questionId: string): Promise<string> {
     }
 
     const data = await response.json();
-    console.log('✅ Received contextual help:', data);
     return data.response;
   } catch (error) {
-    console.error('❌ Error getting contextual help:', error);
+    console.error('Error getting contextual help:', error);
     return 'I\'m having trouble accessing the question context right now. Feel free to ask me about the topic in general!';
   }
 }
