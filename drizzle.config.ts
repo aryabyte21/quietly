@@ -8,12 +8,7 @@ export default defineConfig({
   out: './src/lib/db/migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432'),
-    user: process.env.DB_USER || 'quizly_user',
-    password: process.env.DB_PASSWORD || 'quizly_pass',
-    database: process.env.DB_NAME || 'quizly_db',
-    ssl: false,
+    url: 'postgresql://neondb_owner:npg_bew65yhKmVpd@ep-sparkling-wind-a1k4ko97-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
   },
   verbose: true,
   strict: true,
