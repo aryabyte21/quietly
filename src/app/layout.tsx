@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import ServerStatusBanner from "@/components/ui/server-status-banner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Quizly - Enhanced Learning Platform",
-  description: "An AI-powered learning platform with interactive quizzes, real-time chat assistance, and comprehensive analytics.",
+  description:
+    "An AI-powered learning platform with interactive quizzes, real-time chat assistance, and comprehensive analytics.",
 };
 
 export default function RootLayout({
@@ -30,9 +32,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <Navigation />
-        <main className="flex-1">
-          {children}
-        </main>
+        <div className="container mx-auto px-4 pt-4">
+          <ServerStatusBanner />
+        </div>
+        <main className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

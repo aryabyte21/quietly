@@ -102,8 +102,15 @@ export function useQuizActions(
           setError("Failed to load question. Please try again.");
         }
       } catch (err) {
-        setError("Failed to load question. Please try again.");
         console.error("Load question error:", err);
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load question';
+        
+        // Check if it's a backend offline error
+        if (errorMessage.includes('Backend server is currently offline')) {
+          setError('BACKEND_OFFLINE');
+        } else {
+          setError("Failed to load question. Please try again.");
+        }
       }
     });
   }, [isQuizComplete, questionNumber, quizSessionId, correctAnswers]);

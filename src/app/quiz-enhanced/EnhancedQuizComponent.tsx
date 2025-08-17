@@ -31,6 +31,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 
 interface EnhancedQuizComponentProps {
@@ -454,7 +455,24 @@ export function EnhancedQuizComponent({
               )}
             </div>
           </div>
-          {error && (
+          {error && error === 'BACKEND_OFFLINE' && (
+            <div className="mb-3 animate-fade-in-up">
+              <div className="min-h-[400px]">
+                {(() => {
+                  const BackendOfflineFallback = dynamic(() => import('@/components/ui/backend-offline-fallback'), {
+                    ssr: false
+                  });
+                  return (
+                    <BackendOfflineFallback 
+                      title="Quiz Temporarily Unavailable"
+                      description="The quiz backend is currently offline due to AWS free tier limits."
+                    />
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+          {error && error !== 'BACKEND_OFFLINE' && (
             <div className="mb-3 animate-fade-in-up">
               <Alert
                 variant="destructive"

@@ -76,7 +76,7 @@ class QuizAPI {
       
       // Handle network errors
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        throw new APIError(0, 'Unable to connect to the server. Please check your connection.');
+        throw new APIError(0, '🚫 Backend server is currently offline due to AWS free tier limits. Please hire me 🥹');
       }
       
       throw new APIError(0, `Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
