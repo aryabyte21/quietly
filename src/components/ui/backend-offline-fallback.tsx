@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Server, Heart, Mail, Github, Linkedin } from "lucide-react";
+import { CONTACT_INFO } from "@/lib/contact-info";
 
 interface BackendOfflineFallbackProps {
   title?: string;
@@ -59,7 +60,6 @@ export default function BackendOfflineFallback({
                     size="sm" 
                     className="w-full"
                     onClick={() => {
-                      const { CONTACT_INFO } = require('@/lib/contact-info');
                       window.open(`mailto:${CONTACT_INFO.email}`, '_blank');
                     }}
                   >
@@ -72,7 +72,6 @@ export default function BackendOfflineFallback({
                     size="sm" 
                     className="w-full"
                     onClick={() => {
-                      const { CONTACT_INFO } = require('@/lib/contact-info');
                       window.open(CONTACT_INFO.github, '_blank');
                     }}
                   >
@@ -85,7 +84,6 @@ export default function BackendOfflineFallback({
                     size="sm" 
                     className="w-full"
                     onClick={() => {
-                      const { CONTACT_INFO } = require('@/lib/contact-info');
                       window.open(CONTACT_INFO.linkedin, '_blank');
                     }}
                   >
